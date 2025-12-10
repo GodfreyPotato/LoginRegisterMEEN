@@ -14,7 +14,7 @@ module.exports.loginProcess = async (req, res) => {
     if (user && bcrypt.compareSync(password, user.password)) {
       //set session user Id, signals that user is logged in
       req.session.userId = user._id;
-      res.redirect("/user/home");
+      return res.redirect("/user/home");
     }
     res.render("login", { fd: req.body, error: "Wrong credentials" });
   } catch (e) {
@@ -43,4 +43,7 @@ module.exports.regProcess = async (req, res) => {
   }
 };
 
-module.exports.logout = (req, res) => {};
+module.exports.logout = (req, res) => {
+  req.session.destroy();
+  res.redirect("/user/login");
+};

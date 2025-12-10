@@ -5,9 +5,8 @@ const userController = require("../controllers/userController");
 const checkIfLoggedIn = (req, res, next) => {
   if (!req.session.userId) {
     return res.redirect("/user/login");
-  } else {
-    res.redirect("/home");
   }
+  next();
 };
 
 router.get("/login", userController.getLoginForm);
