@@ -2,7 +2,7 @@ const User = require("../models/User");
 const bcrypt = require("bcrypt");
 
 module.exports.getLoginForm = (req, res) => {
-  res.render("login", { fd: {}, error: {} });
+  res.render("login", { fd: {}, error: null });
 };
 
 module.exports.loginProcess = async (req, res) => {
@@ -14,15 +14,17 @@ module.exports.loginProcess = async (req, res) => {
     if (user && bcrypt.compareSync(password, user.password)) {
       //set session user Id, signals that user is logged in
       req.session.userId = user._id;
-      res.render("homepage");
+      res.redirect("/user/home");
     }
+    res.render("login", { fd: req.body, error: "Wrong credentials" });
   } catch (e) {
+    console.log(`ERROR HERE ${e}`);
     res.render("login", { fd: req.body, error: e });
   }
 };
 
 module.exports.getRegForm = (req, res) => {
-  res.render("register", { fd: {}, error: {} });
+  res.render("register", { fd: {}, error: null });
 };
 
 module.exports.regProcess = async (req, res) => {
@@ -36,6 +38,7 @@ module.exports.regProcess = async (req, res) => {
     console.log(`Registered acc ${user}`);
     res.render("login");
   } catch (e) {
+    console.log(`ERROR HERE Reg${e}`);
     res.render("register", { fd: req.body, error: e });
   }
 };
