@@ -1,46 +1,54 @@
 const User = require("../models/User");
 const bcrypt = require("bcrypt");
-
-module.exports.getLoginForm = (req, res) => {
+module.exports.showLogin = (req, res) => {
   res.render("login", { fd: {}, error: null });
 };
 
-module.exports.loginProcess = async (req, res) => {
-  console.log("login here post");
+module.exports.processLogin = async (req, res) => {
   try {
     const { email, password } = req.body;
+
     const user = await User.findOne({ email });
-    console.log(`USER ${user.password}`);
-    if (user && bcrypt.compareSync(password, user.password)) {
-      //set session user Id, signals that user is logged in
-      req.session.userId = user._id;
+    const isM = bcrypt.compareSync(password, user.password);
+    if (user && isM) {
+      req.session.uid = user._id;
+      console.log("here right?");
       return res.redirect("/user/home");
     }
-    res.render("login", { fd: req.body, error: "Wrong credentials" });
+    return res.render("login", {
+      fd: req.body,
+      error: "Invalid email or password",
+    });
   } catch (e) {
-    console.log(`ERROR HERE ${e}`);
     res.render("login", { fd: req.body, error: e });
   }
 };
 
-module.exports.getRegForm = (req, res) => {
+module.exports.showRegister = (req, res) => {
   res.render("register", { fd: {}, error: null });
 };
 
-module.exports.regProcess = async (req, res) => {
-  console.log("here reg proc");
+module.exports.processRegister = async (req, res) => {
   try {
-    const { email, password, course, age, name } = req.body;
-    const hpass = bcrypt.hashSync(password, 10);
+    const { username, email, password } = req.body;
+    if (!password) throw "Password shouldn't be empty";
 
-    const user = new User({ email, password: hpass, course, age, name });
+    const user = new User({
+      username,
+      email,
+      password: await bcrypt.hash(password, 10),
+    });
     await user.save();
-    console.log(`Registered acc ${user}`);
-    res.render("login");
+    res.render("login", { fd: {}, error: null });
   } catch (e) {
-    console.log(`ERROR HERE Reg${e}`);
     res.render("register", { fd: req.body, error: e });
   }
+};
+
+module.exports.home = async (req, res) => {
+  const users = await User.find();
+  console.log(`users ${users}`);
+  res.render("home", { users });
 };
 
 module.exports.logout = (req, res) => {
